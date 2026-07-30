@@ -238,6 +238,8 @@
       <button class="secondary" id="resetView3dBtn">視点リセット</button>
     </div>
 
+    <div class="preset-row" id="presetRow3d"></div>
+
     <div class="controls">
       <label>X範囲: <input type="number" id="xmin3d" value="-5"> 〜 <input type="number" id="xmax3d" value="5"></label>
       <label>Y範囲: <input type="number" id="ymin3d" value="-5"> 〜 <input type="number" id="ymax3d" value="5"></label>
@@ -761,6 +763,30 @@ canvas3d.addEventListener('wheel', (e) => {
 }, { passive: false });
 
 /* ================= 初期化 ================= */
+const activationPresets3d = [
+  { name: 'Softmax₁(x, y, 0)', expr: 'exp(x) / (exp(x) + exp(y) + 1)' },
+  { name: 'Softmax₁(x, y, 1)', expr: 'exp(x) / (exp(x) + exp(y) + exp(1))' },
+  { name: 'Sigmoid(x)*Sigmoid(y)', expr: '(1/(1+exp(-x))) * (1/(1+exp(-y)))' },
+  { name: 'Gaussian', expr: 'exp(-(x^2+y^2)/4)' },
+  { name: 'Saddle', expr: 'x^2 - y^2' }
+];
+
+function renderPresetButtons3d() {
+  const row = document.getElementById('presetRow3d');
+  activationPresets3d.forEach(p => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn';
+    btn.textContent = p.name;
+    btn.addEventListener('click', () => {
+      document.getElementById('funcInput3d').value = p.expr;
+      currentExpr3d = p.expr;
+      buildSurface();
+    });
+    row.appendChild(btn);
+  });
+}
+renderPresetButtons3d();
+
 resizeCanvas();
 addFunction('sin(x)');
 resize3d();
